@@ -1,6 +1,6 @@
 **RedisMemo** is a version-addressable caching system. But what exactly is “version-addressable”?
 
-Versio Addressable is a made-up term, derived from the term “**content-addressable**”.
+Version Addressable is a made-up term, derived from the term “**content-addressable**”.
 
 https://en.wikipedia.org/wiki/Content-addressable_storage
 > Content-addressable storage, also referred to as content-addressed storage or abbreviated CAS, is a way to store information so it can be retrieved based on its content, not its location.

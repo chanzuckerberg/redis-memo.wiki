@@ -15,7 +15,7 @@ Suppose we are adding separate cached code paths for some ActiveRecord methods:
 ## Lazy Loading
 Many querying methods return an `ActiveRecord::Relation`. There’s no data fetching until it’s absolutely necessary. If we simply added cached methods such as `teacher.cached_sites` and `Site.cached_where`, we would not be able to implement lazy loading.
 
-Association Preloading
+## Association Preloading
 A common technique to avoid N+1 query:
 ```ruby
 teachers = Teacher.preload(:site).where(...)

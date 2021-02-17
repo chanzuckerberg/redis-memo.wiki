@@ -31,8 +31,8 @@ With ActiveRecord, one could have associations with a scope as follow:
 belongs_to :local_site, -> { where(location: ...) }
 ```
 Simply adding a `cached_local_site` would not be ideal:
-It interferes with the association cache
-It does not support lazy loading
+- It interferes with the association cache
+- It does not support lazy loading
 
 ## inverse_of
 One could use `inverse_of` to retrieve the same Ruby object instance using different querying methods ([example](https://rossta.net/blog/use-inverse-of.html)). Simply adding a cached code path would bypass this functionality.

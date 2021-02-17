@@ -3,7 +3,7 @@ Instead of building separate cached code paths, RedisMemo takes advantage of met
 Issues when caching is done in a separate code path:
 - Cached and uncached code paths might diverge
     - Developers might modify either the cached code path or uncached code path for different purposes.
-    - It’s not always practical to change all the code paths to use the cached code path (might require changing a ton of files, or patching some gem code)
+- It’s not always practical to change all the code paths to use the cached code path (might require changing a ton of files, or patching some gem code)
 - Developers need to be aware of the cached code path in order to use it (and they might not)
  
 # A case study of ActiveRecord

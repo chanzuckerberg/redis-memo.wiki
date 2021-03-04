@@ -58,7 +58,7 @@ site.update(location: ‘new_location’) # transaction  2
 # bumping site version from ad051 to 0ak82
 # transaction 2 commit
 # bumping site version from ad051 to i4o095
-#   version mismatch! Expected ad051, actual i4o095
+#   version mismatch! Expected ad051, actual 0ak82
 #   setting version to 99z281
 ```
 Then we will use version `99z281` to fetch cache results. Since version `99z281` has not been seen before, we have a cache miss and fetch directly from the database. 

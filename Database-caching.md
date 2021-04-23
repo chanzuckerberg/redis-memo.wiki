@@ -8,7 +8,9 @@ Caching database queries can improve application performance by
 ### Scalability
 A caching layer functions like a “content delivery network” (CDN) for delivering database queries. Applications often use a CDN to multiply their web servers' effective capacity. Similarly, caching increases an individual database’s capacity by protecting it from repetitive queries. A Rails application typically has a single SQL database that is queried by many application processes (Figure 1).
 
-<img src="https://github.com/chanzuckerberg/redis-memo/blob/main/docs/images/app_arch.png?raw=true" width="70%"/>
+<p align="center">
+<img align="center" src="https://github.com/chanzuckerberg/redis-memo/blob/main/docs/images/app_arch.png?raw=true" width="70%"/>
+</p>
 
 When application usage increases, the number of requests grows, and so does the number of database queries. There is a hard limit on the size of a single relational database. [The largest database instances](https://aws.amazon.com/ec2/instance-types/x1e/) offered by AWS come with 64 cores. A Redis cluster, however, can scale to [1000 nodes](https://redis.io/topics/cluster-spec).
 

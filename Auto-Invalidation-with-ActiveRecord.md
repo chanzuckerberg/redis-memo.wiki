@@ -1,34 +1,43 @@
-To [reliably](https://github.com/chanzuckerberg/redis-memo/wiki/Add-caching-without-changing-any-call-sites#a-case-study-of-activerecord) perform query caching with ActiveRecord, we overwrite the database adaptor instead of adding separate cached querying methods.
+### Forgetting to invalidate the cache
+Developers must manually invalidate the cached results after changes to associated database records. Forgetting to do this is common, and causes subtle bugs.
 
-### Inspect SQL AST
-We extract dependencies from SQL queries to memozie SELECT queries or methods depend on SELECT queries. Consider the following query
-```sql
-SELECT * FROM my_records WHERE value = 'a'
-```
-
-The rows returned from the database would not change unless records with the
-value `a` have been updated. Therefore, if we are to cache this query, we
-need to set dependencies on this query and discard the cache if the
-dependencies have changed.
-
-We bump the column dependencies automatically when updating a record that has
-the `memoize_table_column` declaration on the model class.
 ```ruby
-class MyRecord < ApplicationRecord
-  extend RedisMemo::MemoizeQuery
-  memoize_table_column :value
+def fetch
+  Rails.cache.fetch("user:#{user_id}") do
+    User.find(user_id) # load from the database on cache-miss
+  end
+end
+
+def invalidate
+  # 🤙 don’t forget to call me, pls?
+  Rails.cache.delete("user:#{user_id}")
 end
 ```
 
-After saving any `MyRecord`, we will bump the dependencies versions filled with
-the record's current and past values:
+### Query analysis and auto-invalidation
+If you track a column with RedisMemo, any SQL queries (ActiveRecord) with that column will be automatically cached, and automatically invalidated.
+
+Cached database queries in RedisMemo are memoized methods at the database adaptor level. RedisMemo analyzes the SQL query and tracks the dependencies of those queries automatically. Each dependency has a version that is automatically updated when database records are changed (by using some [ActiveRecord callbacks](https://guides.rubyonrails.org/active_record_callbacks.html)).
+
+<p align="center">
+<img src="https://github.com/chanzuckerberg/redis-memo/blob/main/docs/images/query_deps_tracking.png?raw=true" width="80%" />
+</p>
+
+For example, after tracking some user table columns as dependencies,
 ```ruby
-my_record.update(value: 'new_value') # from 'old_value'
+class User < ApplicationRecord
+  extend RedisMemo::MemoizeQuery
+  memoize_table_column :id
+  memoize_table_column :first_name
+end
 ```
 
-Then we will bump the versions for dependencies representing any `MyRecord` with `old_value` and `new_value`:
-```ruby
-RedisMemo::MemoizeQuery.create_memoizable(MyRecord, value: 'new_value')
-RedisMemo::MemoizeQuery.create_memoizable(MyRecord, value: 'old_value')
-```
-Learn more about memoizable here (link to memoizable doc).
+queries such as
+- `record.user`
+- `User.find(user_id)`
+- `User.where(id: user_id).first`
+- `User.where(first_name: first_name).first`
+- `User.find_by_first_name(first_name)`
+
+will first check the Redis cache for the data before hitting the SQL database; the cache results are invalidated automatically when user records are changed.
+

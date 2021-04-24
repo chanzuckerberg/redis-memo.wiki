@@ -1,48 +1,23 @@
-Instead of building separate cached code paths, RedisMemo takes advantage of metaprogramming in Ruby and adds caching to existing code paths. Since no call site needs to be changed, it’s easy to test the cache-related changes or roll back the changes safely if needed by setting an environment variable (learn more about configurations).
-
-Issues when caching is done in a separate code path:
-- Cached and uncached code paths might diverge
-    - Developers might modify either the cached code path or uncached code path for different purposes.
-- It’s not always practical to change all the code paths to use the cached code path
-    - This might require changing a ton of files, or patching some gem code
-- Developers need to be aware of the cached code path in order to use it (and they might not)
- 
-# A case study of ActiveRecord
-Suppose we are adding separate cached code paths for some ActiveRecord methods:
-- `teacher.sites` -> `teacher.cached_sites`
-- `Site.find` -> `Site.cached_find`
-- `Site.where` -> `Site.cached_where`
-
-## Lazy Loading
-Many querying methods return an `ActiveRecord::Relation`. There’s no data fetching until it’s absolutely necessary. If we simply added cached methods such as `teacher.cached_sites` and `Site.cached_where`, we would not be able to implement lazy loading.
-
-## Association Preloading
-A common technique to avoid N+1 query:
-```ruby
-teachers = Teacher.preload(:site).where(...)
-
-teachers.map(&:site) # no additional queries!
-```
-Simply adding a `cached_where` would bypass this optimization. 
-
-## Association Scope
-With ActiveRecord, one could have associations with a scope as follow:
-```ruby
-belongs_to :local_site, -> { where(location: ...) }
-```
-Simply adding a `cached_local_site` would not be ideal:
-- It interferes with the association cache
-- It does not support lazy loading
-
-## inverse_of
-One could use `inverse_of` to retrieve the same Ruby object instance using different querying methods ([example](https://rossta.net/blog/use-inverse-of.html)). Simply adding a cached code path would bypass this functionality.
+Instead of building separate cached code paths or providing new API such as `Product.fetch`, RedisMemo takes advantage of metaprogramming in Ruby and adds caching to existing code paths as annotation:
 
 ```ruby
-# app/models/author.rb
-class Author < ActiveRecord::Base
-  has_many :posts, inverse_of: :author
+class Post < ApplicationRecord
+  extend RedisMemo::MemoizeMethod
+  def author_display_name
+    author.display_name
+  end
+  memoize_method :author_display_name do |post|
+    depends_on Post.where(id: post.id)
+    depends_on User.where(id: post.author_id)
+  end
 end
 ```
 
-## Not always possible to change all the call sites
-External gem code could use any ActiveRecord query methods. It’s not practical to patch all the gems to use the cached ActiveRecord code path (for example, ActiveJob serializes and deserializes job arguments).
+Here are some of the motivations:
+- Caching should be the default behavior, rather than a conscious choice each developer has to make every time; they might not even be aware of the existence of the cached code path.
+- Cached and uncached code paths can diverge over time.
+Switching to the cached ones may require changing a ton of files; it’s not always possible to change all the call sites, since some of them could be used in some gem code.
+- Separate code paths such as `Product.fetch` have other usability and compatibility issues with ActiveRecord. Learn more about those issues [here](https://github.com/chanzuckerberg/redis-memo/wiki/Issues-with-separate-cached-ActiveRecord--code-paths).
+
+### Footnotes
+1. We’re aware of [Shopify/identity_cache](https://github.com/Shopify/identity_cache), a gem that also provides query caching with automatic cache invalidation. It documented the motivation for providing separate cached query code paths in its [caveats](https://github.com/Shopify/identity_cache#caveats). With RedisMemo, caching is still a deliberate decision: there are models and computations that would not benefit from caching. When caching does make sense, RedisMemo makes caching easy and robust.

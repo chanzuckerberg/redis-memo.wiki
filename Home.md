@@ -17,5 +17,8 @@ Caching is made easy
     3.1 [Performant and reliable cache invalidation](https://github.com/chanzuckerberg/redis-memo/wiki/Cache-invalidation-could-be-slow-and-expensive-with-Rails-low-level-caching#with-redismemo)  
     3.2 [Auto-invalidation](https://github.com/chanzuckerberg/redis-memo/wiki/Auto-Invalidation-with-ActiveRecord)  
     3.3 [Add caching without changing any call sites](https://github.com/chanzuckerberg/redis-memo/wiki/Add-caching-without-changing-any-call-sites)  
+    3.4 Add caching confidently    
+        &nbsp;&nbsp;&nbsp;&nbsp;3.4.1 [Avoid mistakes by pulling in existing dependencies](https://github.com/chanzuckerberg/redis-memo/wiki/Hierarchical-Caching#reuse-dependency)  
+        &nbsp;&nbsp;&nbsp;&nbsp;3.4.2 [Good monitoring](https://github.com/chanzuckerberg/redis-memo/wiki/Monitoring)  
+        &nbsp;&nbsp;&nbsp;&nbsp;3.4.3 [Roll out changes safely](https://github.com/chanzuckerberg/redis-memo/wiki/Configure-RedisMemo#cache-sample-validation)  
 
-4. Promising results from adopting RedisMemo at CZI

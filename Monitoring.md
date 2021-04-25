@@ -1,0 +1,1 @@
+RedisMemo has built-in support for monitoring services such as [Datadog](https://www.datadoghq.com/). One could set up alerts on some monitoring metrics (such as overall cache-hit rate) to take action proactively.

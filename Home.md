@@ -19,6 +19,6 @@ Caching is made easy
     3.3 [Add caching without changing any call sites](https://github.com/chanzuckerberg/redis-memo/wiki/Add-caching-without-changing-any-call-sites)  
     3.4 Add caching confidently    
         &nbsp;&nbsp;&nbsp;&nbsp;3.4.1 [Avoid mistakes by pulling in existing dependencies](https://github.com/chanzuckerberg/redis-memo/wiki/Hierarchical-Caching#reuse-dependency)  
-        &nbsp;&nbsp;&nbsp;&nbsp;3.4.2 [Good monitoring](https://github.com/chanzuckerberg/redis-memo/wiki/Monitoring)  
-        &nbsp;&nbsp;&nbsp;&nbsp;3.4.3 [Roll out changes safely](https://github.com/chanzuckerberg/redis-memo/wiki/Configure-RedisMemo#cache-sample-validation)  
+        &nbsp;&nbsp;&nbsp;&nbsp;3.4.2 [Monitoring](https://github.com/chanzuckerberg/redis-memo/wiki/Monitoring)  
+        &nbsp;&nbsp;&nbsp;&nbsp;3.4.3 [Safely roll out changes](https://github.com/chanzuckerberg/redis-memo/wiki/Configure-RedisMemo#cache-sample-validation)  
 

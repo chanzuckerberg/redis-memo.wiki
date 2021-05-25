@@ -24,7 +24,7 @@ Each time a user updates their display name, we have to iterate through all thei
 ### With RedisMemo
 RedisMemo is a [version-addressable](https://github.com/chanzuckerberg/redis-memo/wiki/Version-Addressable) caching system, similar to Git, a content-addressable storage system. Git computes a checksum of objects to retrieve those objects from its database. RedisMemo computes a checksum of dependency versions to retrieve cached method results. Version-addressability is the core of RedisMemo that brings performance and reliability.
 
-Each memoized method has one or more dependencies. Bumping the dependency version is an **O(1)** operation that takes about **2 milliseconds** ([atomicity and consistency assured](https://github.com/chanzuckerberg/redis-memo/wiki/Multi-Version-Concurrency-Control#transaction-serialization) with [Redis Lua scripting](https://redis.io/commands/eval)). Millions or even billions of associated cached results could be invalidated immediately after updating a single dependency version. Using RedisMemo, we can effectively resolve the issue described in section 2.3.
+Each memoized method has one or more dependencies. Bumping the dependency version is an **O(1)** operation that takes about **2 milliseconds** ([atomicity and consistency assured](https://github.com/chanzuckerberg/redis-memo/wiki/Multi-Version-Concurrency-Control#transaction-serialization) with [Redis Lua scripting](https://redis.io/commands/eval)). Millions or even billions of associated cached results could be invalidated immediately after updating a single dependency version. Using RedisMemo, we can effectively resolve the issue described above.
 
 ```ruby
 class Post < ApplicationRecord

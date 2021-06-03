@@ -13,7 +13,7 @@ RedisMemo.configure do |config|
 end
 ```
 
-See https://www.rubydoc.info/gems/redis-memo/0.1.4/RedisMemo/Options for a full list of configurable options.
+See https://www.rubydoc.info/gems/redis-memo/1.0.0/RedisMemo/Options for a full list of configurable options.
 
 ### Cache Sample Validation
 
